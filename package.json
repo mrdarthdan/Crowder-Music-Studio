@@ -1,0 +1,21 @@
+{
+  "name": "crowder-music-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Crowder Music Studio: music lessons, games and a song maker for kids. Web app on vPages plus an iPhone/iPad app.",
+  "type": "module",
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "ios:sync": "npm run build:www && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

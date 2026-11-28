@@ -1,0 +1,9 @@
+{
+  "appId": "com.crowder.musicstudio",
+  "appName": "Music Studio",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#fff8ec"
+  }
+}

@@ -1,0 +1,13 @@
+/* native/app.css — iPhone/iPad app only (added by scripts/build-www.mjs). */
+/* Keep clear of the notch, rounded corners and home indicator. */
+.topbar{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+main{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+.dock{padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.toast{top:calc(76px + env(safe-area-inset-top))}
+.modal{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media (max-width:860px){.topbar{padding-top:calc(8px + env(safe-area-inset-top))}}
+/* iPhone and iPad have no USB-keyboard (Web MIDI) support or computer keys. */
+#midiStatus,.dock-bar .hide-sm{display:none !important}
+/* No text selection or callout menus while playing. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}

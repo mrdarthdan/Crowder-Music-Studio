@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crowder Music Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" data-go="home" aria-label="Home"><span class="brand-note">🎵</span><span class="brand-text">Crowder Music Studio</span></button>
+  <nav class="tabs" aria-label="Sections">
+    <button data-go="learn">📖<span>Learn</span></button>
+    <button data-go="practice">🎯<span>Practice</span></button>
+    <button data-go="create">🎨<span>Create</span></button>
+    <button data-go="library">📚<span>Songs</span></button>
+  </nav>
+  <div class="who">
+    <div id="players" class="players"></div>
+    <button id="syncBtn" class="icon-btn sync-btn" title="Cloud save" aria-label="Cloud save">☁️</button>
+    <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+  </div>
+</header>
+
+<main id="app">
+  <section id="view-home" class="view"></section>
+  <section id="view-learn" class="view"></section>
+  <section id="view-practice" class="view"></section>
+  <section id="view-create" class="view"></section>
+  <section id="view-library" class="view"></section>
+</main>
+
+<footer class="dock" id="dock">
+  <div class="dock-bar">
+    <button id="dockToggle" class="dock-toggle">🎹 Piano</button>
+    <span id="midiStatus" class="pill muted" title="Plug in a USB/MIDI keyboard to play along">No keyboard plugged in</span>
+    <span class="pill muted hide-sm">Computer keys: A W S E D F T G Y H U J K</span>
+  </div>
+  <div id="dockPiano" class="dock-piano"></div>
+</footer>
+
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><div id="modalBody"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<div id="fx" class="fx" aria-hidden="true"></div>
+
+<script src="js/core.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/create.js"></script>
+<script src="js/library.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
