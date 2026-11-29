@@ -1,5 +1,5 @@
 /* Progress: practice streaks and singing graphs (loaded after styles.css) */
-.player{white-space:nowrap});background:#fff}
+.player{white-space:nowrap}
 
 /* streaks */
 .streak{display:inline-flex;align-items:center;font-weight:900;font-size:.85rem;color:#e0560b;background:#fff1e0;border-radius:999px;padding:1px 7px}
