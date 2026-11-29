@@ -64,17 +64,15 @@ const Players = {
   get cur() { return this.list.find(p => p.id === this.curId) || this.list[0]; },
   save() { Store.set('players', this.list); Store.set('cur', this.curId); renderPlayers(); },
   select(id) { this.curId = id; this.save(); document.dispatchEvent(new CustomEvent('player')); },
-  addStars(n, from) { const goal = this.practiced(); this.cur.stars += n; this.save(); starBurst(from, n); if (goal) celebrateStreak(goal, from); },
-  markDone(id) { const goal = this.practiced(); this.cur.done[id] = Date.now(); this.save(); if (goal) celebrateStreak(goal); },
-  /** counts today toward the current player's practice streak (progress.js) */
-  practiced() { return typeof Streak !== 'undefined' ? Streak.log(this.cur) : null; },
+  addStars(n, from) { this.cur.stars += n; this.save(); starBurst(from, n); },
+  markDone(id) { this.cur.done[id] = Date.now(); this.save(); },
 };
 function renderPlayers() {
   const box = $('#players'); if (!box) return;
   box.replaceChildren(...Players.list.map(p => h('button', {
     class: 'player' + (p.id === Players.curId ? ' on' : ''), title: `Switch to ${p.name}`,
     onclick: () => Players.select(p.id)
-  }, h('span', { class: 'av' }, p.emoji), h('span', { class: 'nm' }, p.name), h('span', { class: 'st' }, '⭐' + p.stars), typeof streakBadge === 'function' ? streakBadge(p) : null)));
+  }, h('span', { class: 'av' }, p.emoji), h('span', { class: 'nm' }, p.name), h('span', { class: 'st' }, '⭐' + p.stars))));
 }
 
 /* ---------- fx ---------- */

@@ -259,3 +259,33 @@ const SingProgress = {
       h('p', { class: 'muted small', style: { marginTop: '14px' } }, 'Only the scores are saved (and synced with cloud save). The voice itself is never recorded.'));
   },
 };
+
+/* ---------- hooks into the core app ---------- */
+// every star, finished lesson or song counts today toward the current player's streak
+{
+  const addStars = Players.addStars, markDone = Players.markDone;
+  Players.addStars = function (n, from) { const goal = Streak.log(this.cur); addStars.call(this, n, from); if (goal) celebrateStreak(goal, from); };
+  Players.markDone = function (id) { const goal = Streak.log(this.cur); markDone.call(this, id); if (goal) celebrateStreak(goal); };
+}
+// 🔥 on the player chips in the top bar
+{
+  const base = renderPlayers;
+  renderPlayers = function () {
+    base();
+    $$('#players .player').forEach((el, i) => { const b = Players.list[i] && streakBadge(Players.list[i]); if (b) el.append(b); });
+  };
+}
+// cloud save: keep every practice day either copy saw, and each singing try once
+{
+  const merge = Sync.merge.bind(Sync);
+  Sync.merge = function (a, b) {
+    const out = merge(a, b);
+    out.players.forEach(q => {
+      const copies = [...(b.players || []), ...(a.players || [])].filter(p => p.id === q.id);
+      const days = {}; copies.forEach(p => Object.entries(p.days || {}).forEach(([k, n]) => days[k] = Math.max(days[k] || 0, n)));
+      const sing = new Map(); copies.forEach(p => (p.sing || []).forEach(x => sing.set(x.t + x.k, x)));
+      q.days = days; q.sing = [...sing.values()].sort((x, y) => x.t - y.t).slice(-400);
+    });
+    return out;
+  };
+}

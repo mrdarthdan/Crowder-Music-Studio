@@ -1,0 +1,50 @@
+/* Progress: practice streaks and singing graphs (loaded after styles.css) */
+.player{white-space:nowrap});background:#fff}
+
+/* streaks */
+.streak{display:inline-flex;align-items:center;font-weight:900;font-size:.85rem;color:#e0560b;background:#fff1e0;border-radius:999px;padding:1px 7px}
+.streak.cold{filter:grayscale(.75);opacity:.75}
+.streak.none{filter:grayscale(1);opacity:.45}
+.streak.big{font-size:1.1rem;padding:3px 10px;min-width:64px;justify-content:center}
+.streak.pill{font-size:.8rem;padding:4px 10px}
+.player .streak{margin-left:2px}
+.streak-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:16px;font-weight:700}
+.streak-list{display:flex;flex-direction:column;gap:8px}
+.streak-row{display:grid;grid-template-columns:2rem minmax(70px,1fr) auto auto auto;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:#fffaf2}
+.streak-row.me{background:#f4f0ff;outline:2px solid var(--pri2)}
+.streak-row .av{font-size:1.5rem}
+.streak-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.week-dots{display:inline-flex;gap:4px}
+.week-dots i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.65rem;font-weight:800;background:#eee6d6;color:#8d8577}
+.week-dots i.on{background:#ff8a1f;color:#fff}
+.week-dots i.today{outline:2px solid var(--pri);outline-offset:1px}
+@media (max-width:560px){.streak-row{grid-template-columns:2rem 1fr auto}.streak-row .week-dots{grid-column:1/-1;justify-content:center}.streak-row .best{display:none}}
+
+/* singing progress */
+.sing-result{text-align:left;margin-top:16px}
+.score-pill{background:var(--pri);color:#fff;border-radius:999px;padding:4px 12px;font-weight:900}
+.chart-box{width:100%;overflow-x:auto}
+.chart-box svg{width:100%;height:auto;display:block;min-width:420px}
+.pitch-graph .pg-band.good{fill:#dcf7e7}
+.pitch-graph .pg-band.off{fill:#ffe3e3}
+.pitch-graph .pg-band.miss{fill:#f1ece2}
+.pitch-graph .pg-target{stroke-width:4;stroke-linecap:round}
+.pitch-graph .pg-now{fill:none;stroke:var(--pri);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pitch-graph .pg-prev{fill:none;stroke:#9e98ad;stroke-width:2;stroke-dasharray:4 4;opacity:.8}
+.pitch-graph .pg-lbl{font-size:12px;font-weight:900}
+.pitch-graph .pg-axis,.weekly-chart .wc-axis{font-size:11px;fill:var(--muted);font-weight:700}
+.weekly-chart .wc-grid{stroke:#eee6d6;stroke-width:1}
+.weekly-chart .wc-line{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.weekly-chart circle{stroke:#fff;stroke-width:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--pri)}
+.lg.prev{background:repeating-linear-gradient(90deg,#9e98ad 0 4px,transparent 4px 8px)}
+.lg.band{background:#bdecd0;height:12px}
+.lg.off{background:#ffd0d0;height:12px}
+.try-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.try-row .bar{width:90px;height:10px;border-radius:5px;background:#eee6d6;overflow:hidden}
+.try-row .bar i{display:block;height:100%;background:var(--good)}
+.topbar .player .streak{font-size:.75rem;padding:0 5px}
+@media (max-width:700px){.topbar .player .streak{display:none}}
+@media (max-width:860px){.who{min-width:0;flex:1 1 0;justify-content:flex-end}.who .players{min-width:0;flex:0 1 auto;max-width:none}}
