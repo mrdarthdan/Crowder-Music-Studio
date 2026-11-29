@@ -64,13 +64,19 @@ const Library = {
       if (!(await Mic.start())) return;
       let i = 0; while (items[i]?.rest) i++;
       const guide = h('input', { type: 'checkbox', checked: true });
-      const meter = makeSingMeter({ target: items[i].m, tolerance: 60, holdMs: 350, onDone: advance });
+      const rec = makeSingRec('song-' + s.id); rec.note(items[i].m);
+      const meter = makeSingMeter({ target: items[i].m, tolerance: 60, holdMs: 350, onDone: advance, onPitch: (p, c) => rec.pitch(p, c) });
       side.replaceChildren(h('div', { class: 'row', style: { justifyContent: 'center' } }, h('label', { class: 'chk' }, guide, 'Play each note first'), btn('🔊 Hear this note', () => hint(), 'sm warm')), meter.el);
       function hint() { Mic.mute(0.9); Sound.note(items[i].m, { dur: 0.7, inst: 'flute' }); }
       function advance() {
         i++; while (items[i]?.rest) i++;
-        if (i >= items.length) { meter.stop(); mark(-1); finish(staffBox); return; }
-        mark(i); meter.setTarget(items[i].m); if (guide.checked) setTimeout(hint, 150);
+        if (i >= items.length) {
+          meter.stop(); Mic.stop(); mark(-1); finish(staffBox);
+          side.replaceChildren(singResultEl(rec.finish(), singAlong, { extra: btn('🎹 Play along', playAlong, 'alt') }));
+          side.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        mark(i); meter.setTarget(items[i].m); rec.note(items[i].m); if (guide.checked) setTimeout(hint, 150);
       }
       mark(i); meter.start(); if (guide.checked) hint();
       say(fb, '🎤 Sing the glowing note. The song waits for you!');

@@ -109,6 +109,9 @@ const Sync = {
       q.name = p.name; q.emoji = p.emoji; // local wins for names
       q.stars = Math.max(q.stars || 0, p.stars || 0);
       for (const [k, t] of Object.entries(p.done || {})) q.done[k] = q.done[k] ? Math.min(q.done[k], t) : t;
+      // practice days: keep every day either copy saw; singing tries: keep each one once
+      if (p.days) { q.days = q.days || {}; for (const [k, n] of Object.entries(p.days)) q.days[k] = Math.max(q.days[k] || 0, n); }
+      if (p.sing) { const seen = new Map((q.sing || []).map(x => [x.t + x.k, x])); p.sing.forEach(x => seen.set(x.t + x.k, x)); q.sing = [...seen.values()].sort((x, y) => x.t - y.t).slice(-400); }
     });
     const deleted = [...new Set([...(a.deletedSongs || []), ...(b.deletedSongs || [])])].slice(-500);
     const songs = new Map();
@@ -167,7 +170,7 @@ const Sync = {
     if (!res.found) throw new Error('No household found for that code. Check the spelling?');
     const switching = this.code && this.code !== code; // leaving another household: don't mix its progress in
     this.code = code; this.ver = res.ver;
-    const local = this.payload(), hasLocal = !switching && (local.players.some(p => p.stars || Object.keys(p.done || {}).length) || local.songs.length);
+    const local = this.payload(), hasLocal = !switching && (local.players.some(p => p.stars || Object.keys(p.done || {}).length || Object.keys(p.days || {}).length || (p.sing || []).length) || local.songs.length);
     if (hasLocal) { this.apply(this.merge(local, res.data)); this.dirty = true; } else { this.apply(res.data); this.dirty = false; }
     this.lastSynced = Date.now(); this.remember(); this.setState('ok');
     if (this.dirty) await this.push();

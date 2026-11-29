@@ -20,7 +20,8 @@ const Practice = {
     const v = $('#view-practice');
     v.replaceChildren(
       h('h1', null, '🎯 Practice'),
-      h('div', { class: 'row', style: { marginBottom: '14px' } }, h('span', { class: 'muted' }, `Playing as ${Players.cur.emoji} ${Players.cur.name} · ⭐ ${Players.cur.stars}`), h('span', { class: 'spacer' }), levelSeg(() => this.render())),
+      h('div', { class: 'row', style: { marginBottom: '14px' } }, h('span', { class: 'muted' }, `Playing as ${Players.cur.emoji} ${Players.cur.name} · ⭐ ${Players.cur.stars}`), streakBadge(Players.cur, 'pill'), h('span', { class: 'spacer' }), levelSeg(() => this.render())),
+      h('div', { class: 'card streak-strip' }, h('span', null, streakMessage(Players.cur)), h('span', { class: 'spacer' }), weekDots(Players.cur), btn('📈 Singing progress', () => SingProgress.render(), 'sm alt')),
       h('div', { class: 'grid' }, ...GAMES.map(g => h('button', { class: 'lesson-card', onclick: () => this.open(g.id) },
         h('span', { class: 'em' }, g.em), h('span', null, h('b', null, g.title), h('div', { class: 'muted small' }, g.desc))))));
   },
@@ -59,8 +60,9 @@ function GameShell(g, total, round, opts = {}) {
     stage.replaceChildren(h('div', { class: 'huge' }, perfect ? '🏆' : api.score >= total * 0.6 ? '🌟' : '💪'),
       h('h2', null, `${api.score} out of ${total}!`),
       h('p', { class: 'muted' }, perfect ? 'Perfect! +3 bonus stars!' : api.score >= total * 0.6 ? 'Great job!' : 'Keep practicing — you are getting better!'),
-      h('div', { class: 'row', style: { justifyContent: 'center' } }, btn('🔁 Play again', () => Practice.open(g.id, opts.mode), 'big good'), btn('🎯 Other games', () => Practice.render(), 'alt big')),
-      g.more ? h('p', { style: { marginTop: '18px' } }, h('a', { class: 'more-link', href: g.more[0], target: '_blank', rel: 'noopener' }, '🔗 ' + g.more[1] + ' on musictheory.net')) : null);
+      h('div', { class: 'row', style: { justifyContent: 'center' } }, btn(opts.againLabel || '🔁 Play again', () => Practice.open(g.id, opts.mode), 'big good'), btn('🎯 Other games', () => Practice.render(), 'alt big')),
+      g.more ? h('p', { style: { marginTop: '18px' } }, h('a', { class: 'more-link', href: g.more[0], target: '_blank', rel: 'noopener' }, '🔗 ' + g.more[1] + ' on musictheory.net')) : '');
+    opts.onFinish && opts.onFinish(stage);
   }
   v.replaceChildren(
     h('button', { class: 'back', onclick: () => (opts.onBack || (() => Practice.render()))() }, '← ' + (opts.backLabel || 'All games')),
@@ -242,7 +244,8 @@ function gameSing(g, mode) {
       h('div', { class: 'grid' },
         h('button', { class: 'lesson-card', onclick: () => gameSing(g, 'match') }, h('span', { class: 'em' }, '🎯'), h('span', null, h('b', null, 'Match the Note'), h('div', { class: 'muted small' }, 'Hear a note, then sing it.'))),
         h('button', { class: 'lesson-card', onclick: () => gameSing(g, 'ladder') }, h('span', { class: 'em' }, '🪜'), h('span', null, h('b', null, 'Sing the Ladder'), h('div', { class: 'muted small' }, 'Do Re Mi all the way up!'))),
-        h('button', { class: 'lesson-card', onclick: () => gameSing(g, 'free') }, h('span', { class: 'em' }, '🔎'), h('span', null, h('b', null, 'What Am I Singing?'), h('div', { class: 'muted small' }, 'See your note live on the piano.')))),
+        h('button', { class: 'lesson-card', onclick: () => gameSing(g, 'free') }, h('span', { class: 'em' }, '🔎'), h('span', null, h('b', null, 'What Am I Singing?'), h('div', { class: 'muted small' }, 'See your note live on the piano.'))),
+        h('button', { class: 'lesson-card', onclick: () => SingProgress.render() }, h('span', { class: 'em' }, '📈'), h('span', null, h('b', null, 'My Singing Progress'), h('div', { class: 'muted small' }, 'See your pitch get better week by week.')))),
       h('p', { class: 'muted small', style: { marginTop: '16px' } }, 'Tip: grown-ups and kids sing in different octaves — that\'s OK! The game counts any octave of the right note (except on Hard).'));
     return;
   }
@@ -279,12 +282,15 @@ function gameSing(g, mode) {
   const pool = { easy: [60, 62, 64, 65, 67], medium: naturalsBetween(60, 69), hard: naturalsBetween(57, 72) }[Practice.level];
   const ladderNotes = Practice.level === 'easy' ? [60, 62, 64, 65, 67] : [60, 62, 64, 65, 67, 69, 71, 72];
   let prev;
+  const rec = makeSingRec(mode);
   const api = GameShell({ ...g, title: ladder ? 'Sing the Ladder' : 'Match the Note' }, ladder ? ladderNotes.length : 6, api => {
     let target; if (ladder) target = ladderNotes[api.n]; else { do { target = pick(pool); } while (target === prev); prev = target; }
     const L = letterOf(target);
     let giveUp;
+    rec.note(target);
     const meter = makeSingMeter({
       target, tolerance: tol, anyOctave: anyOct, holdMs: ladder ? 700 : 900,
+      onPitch: (p, c) => rec.pitch(p, c),
       onDone: () => { meter.stop(); clearTimeout(giveUp); Sound.note(target, { dur: 0.6 }); api.result(true, meter.el); },
     });
     const play = () => { Mic.mute(1.3); Sound.note(target, { dur: 1.1, inst: 'flute' }); };
@@ -292,8 +298,11 @@ function gameSing(g, mode) {
       h('div', { class: 'prompt' }, ladder ? `Step ${api.n + 1}: sing ${SOLFEGE[L]}!` : 'Listen, then sing this note:'),
       h('div', { class: 'row', style: { justifyContent: 'center' } }, h('span', { class: 'ltr', style: letterBtnStyle(L) }, L), h('b', { style: { fontSize: '1.6rem' } }, SOLFEGE[L])),
       meter.el,
-      h('div', { class: 'row', style: { justifyContent: 'center' } }, btn('🔊 Hear the note', play, 'warm'), btn('⏭ Skip', () => { meter.stop(); api.result(false, null); }, 'alt sm')));
+      h('div', { class: 'row', style: { justifyContent: 'center' } }, btn('🔊 Hear the note', play, 'warm'), btn('⏭ Skip', () => { meter.stop(); rec.skip(); api.result(false, null); }, 'alt sm')));
     startMic(api.stage).then(ok => { if (ok) { play(); meter.start(); } });
     Cleanup.add(() => { meter.stop(); clearTimeout(giveUp); });
-  }, { mode, pause: 900, onBack: () => { Cleanup.run(); Mic.stop(); gameSing(g); }, backLabel: 'Sing games' });
+  }, {
+    mode, pause: 900, onBack: () => { Cleanup.run(); Mic.stop(); gameSing(g); }, backLabel: 'Sing games', againLabel: '🔁 Sing it again',
+    onFinish: stage => { Mic.stop(); stage.append(singResultEl(rec.finish(), () => Practice.open('sing', mode), { noAgain: true })); },
+  });
 }

@@ -17,7 +17,7 @@ function renderHome() {
   const nextLesson = LESSONS.find(l => !p.done[l.id]);
   $('#view-home').replaceChildren(
     h('div', { class: 'hero' }, h('span', { class: 'big-av' }, p.emoji),
-      h('div', null, h('h1', null, `Hi ${p.name}!`), h('div', { class: 'muted' }, `⭐ ${p.stars} stars · ${done} of ${LESSONS.length} lessons done`))),
+      h('div', null, h('h1', null, `Hi ${p.name}!`), h('div', { class: 'muted' }, `⭐ ${p.stars} stars · ${done} of ${LESSONS.length} lessons done`), h('div', { class: 'small', style: { marginTop: '4px' } }, streakMessage(p)))),
     h('div', { class: 'home-cards' },
       h('button', { class: 'home-card hc-learn', onclick: () => nextLesson ? (go('learn'), Learn.open(nextLesson.id)) : go('learn') }, h('span', { class: 'em' }, '📖'), h('b', null, 'Learn'), h('span', null, nextLesson ? `Next up: ${nextLesson.title}` : 'All lessons done — try them again!')),
       h('button', { class: 'home-card hc-practice', onclick: () => go('practice') }, h('span', { class: 'em' }, '🎯'), h('b', null, 'Practice'), h('span', null, 'Games for your eyes, ears, hands and voice')),
@@ -28,7 +28,8 @@ function renderHome() {
       h('div', { class: 'row' }, ...Players.list.map(x => h('button', { class: 'player' + (x.id === Players.curId ? ' on' : ''), onclick: () => Players.select(x.id) }, h('span', { class: 'av' }, x.emoji), h('span', null, x.name), h('span', { class: 'st' }, '⭐' + x.stars))),
         btn('✏️ Edit names', editPlayers, 'sm alt')),
       Sync.code ? null : h('div', { class: 'row', style: { marginTop: '10px' } }, btn('☁️ Turn on cloud save', () => openCloud(), 'sm warm'), h('span', { class: 'muted small' }, 'Keep stars and songs in sync across your devices.')),
-      h('p', { class: 'muted small' }, 'Tip: plug in a USB keyboard (Chrome or Edge) and it works everywhere — games, songs and the composer. Singing games need the microphone.')));
+      h('p', { class: 'muted small' }, 'Tip: plug in a USB keyboard (Chrome or Edge) and it works everywhere — games, songs and the composer. Singing games need the microphone.')),
+    streakCard());
 }
 
 const EMOJIS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐵', '🦄', '🐙', '🐶', '🐱', '🐻', '🐰', '🦖', '🐧', '🦉', '🐝'];
@@ -59,7 +60,7 @@ function openSettings() {
     h('hr', { style: { border: 0, borderTop: '2px dashed var(--line)' } }),
     h('h3', null, 'About'),
     h('p', { class: 'small' }, 'Lessons adapted from ', h('a', { href: OMT, target: '_blank' }, 'Open Music Theory'), ' (CC BY-SA 4.0). Extra practice links go to ', h('a', { href: MTN, target: '_blank' }, 'musictheory.net'), '. Real piano sound: Splendid Grand Piano via the open-source smplr library. Songs are public domain. Progress is saved on this device, and in the cloud when cloud save is on.'),
-    h('div', { class: 'row' }, btn('Done', closeModal, 'good'), h('span', { class: 'spacer' }), btn('Reset all stars & progress', () => { if (confirm('Reset stars and lesson progress for everyone?')) { Players.list.forEach(p => { p.stars = 0; p.done = {}; }); Players.save(); closeModal(); go(currentView, false); } }, 'sm alt'))));
+    h('div', { class: 'row' }, btn('Done', closeModal, 'good'), h('span', { class: 'spacer' }), btn('Reset all stars & progress', () => { if (confirm('Reset stars, lesson progress, streaks and singing scores for everyone?')) { Players.list.forEach(p => { p.stars = 0; p.done = {}; p.days = {}; p.sing = []; }); Players.save(); closeModal(); go(currentView, false); } }, 'sm alt'))));
   updateSoundStatus();
 }
 function refreshLabels() { Pianos.all.forEach(p => p.relabel()); go(currentView, false); }
